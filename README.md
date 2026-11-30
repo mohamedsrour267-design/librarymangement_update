@@ -388,5 +388,5 @@ This project demonstrates the practical application of:
 **Mohamed Mahmoud**  
 **ID:** 2304096  
 Faculty of Engineering, Alexandria National University  
-Introduction to Database Systems — Lab 2 and Lab 4
+Introduction to Database Systems — Lab 5
 
