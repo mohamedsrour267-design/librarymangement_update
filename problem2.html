@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5 · Library Queries</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='problem2.css') }}">
+</head>
+<body>
+<div class="page">
+
+    <header class="hero">
+        <div>
+            <span class="eyebrow">INTRODUCTION TO DATABASE SYSTEMS · LAB 5</span>
+            <h1>Library Insights</h1>
+            <p>Welcome{% if user_name %}, {{ user_name }}{% endif %}. Explore the six required query pages.</p>
+        </div>
+        <a class="button light" href="{{ url_for('library') }}">← Back to Library</a>
+    </header>
+
+    <div class="nav">
+        {% for label, target in [
+            ('F2.1 Above average','#f21'),
+            ('F2.2 Never borrowed','#f22'),
+            ('F2.3 Categories','#f23'),
+            ('F2.4 Active members','#f24'),
+            ('F2.5 Reviews','#f25'),
+            ('F2.6 Countries','#f26')
+        ] %}
+            <a href="{{ target }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- F2.1 -->
+    <section class="panel" id="f21">
+        <div class="heading">
+            <div>
+                <span class="tag">F2.1 · SCALAR SUBQUERY</span>
+                <h2>Books above the library average</h2>
+            </div>
+            <span class="count">{{ above_average|length }} books</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Price</th>
+                        <th>Library average</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in above_average %}
+                    <tr>
+                        <td>{{ r.title }}</td>
+                        <td>{{ '%.2f'|format(r.price|float) }}</td>
+                        <td>{{ '%.2f'|format(r.library_average_price|float) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="empty">No matching books.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- F2.2 -->
+    <section class="panel" id="f22">
+        <div class="heading">
+            <div>
+                <span class="tag">F2.2 · NOT EXISTS</span>
+                <h2>Never borrowed</h2>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <h3>Books never borrowed</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Title</th><th>Price</th></tr></thead>
+                        <tbody>
+                            {% for r in never_borrowed_books %}
+                            <tr><td>{{ r.title }}</td><td>{{ r.price }}</td></tr>
+                            {% else %}
+                            <tr><td colspan="2" class="empty">None</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <h3>Members who never borrowed</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Member</th><th>Email</th></tr></thead>
+                        <tbody>
+                            {% for r in never_borrowed_members %}
+                            <tr><td>{{ r.name }}</td><td>{{ r.email }}</td></tr>
+                            {% else %}
+                            <tr><td colspan="2" class="empty">None</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- F2.3 -->
+    <section class="panel" id="f23">
+        <div class="heading">
+            <div>
+                <span class="tag">F2.3 · CORRELATED SUBQUERY</span>
+                <h2>Best of each category</h2>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <h3>Most expensive book per category</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Category</th><th>Book</th><th>Price</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for r in best_category_books %}
+                            <tr>
+                                <td>{{ r.category_name }}</td>
+                                <td>{{ r.title }}</td>
+                                <td>{{ r.price }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="empty">No data</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <h3>Above own category average</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Category</th><th>Book</th><th>Price</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for r in above_category_average %}
+                            <tr>
+                                <td>{{ r.category_name }}</td>
+                                <td>{{ r.title }}</td>
+                                <td>{{ r.price }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="empty">No data</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- F2.4 -->
+    <section class="panel" id="f24">
+        <div class="heading">
+            <div>
+                <span class="tag">F2.4 · DERIVED TABLE + EXISTS</span>
+                <h2>Active members and borrowed authors</h2>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <h3>Members above average loans</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Member</th><th>Loans</th><th>Average</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for r in active_members %}
+                            <tr>
+                                <td>{{ r.name }}</td>
+                                <td>{{ r.total_loans }}</td>
+                                <td>{{ '%.2f'|format(r.average_loans|float) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="empty">None</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <h3>Authors with at least one borrowed book</h3>
+                {% for r in borrowed_authors %}
+                <div class="person-row">
+                    <strong>{{ r.name }}</strong>
+                    <span>{{ r.country or 'Country not set' }}</span>
+                </div>
+                {% else %}
+                <p class="empty">No matching authors.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- F2.5 -->
+    <section class="panel" id="f25">
+        <div class="heading">
+            <div>
+                <span class="tag">F2.5 · LEFT JOIN, CASE, COALESCE, HAVING</span>
+                <h2>Book reviews</h2>
+            </div>
+        </div>
+
+        <form class="review-form" action="{{ url_for('add_review') }}" method="POST">
+            <div>
+                <label>Book</label>
+                <select name="book_id" required>
+                    <option value="">Choose book</option>
+                    {% for b in review_books %}
+                    <option value="{{ b.book_id }}">{{ b.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Member</label>
+                <select name="member_id" required>
+                    <option value="">Choose member</option>
+                    {% for m in review_members %}
+                    <option value="{{ m.member_id }}">{{ m.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Rating (1–5)</label>
+                <select name="rating" required>
+                    <option value="">Rating</option>
+                    {% for n in range(1,6) %}
+                    <option value="{{ n }}">{{ n }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Review date</label>
+                <input type="date" name="review_date" required>
+            </div>
+
+            <button class="button" type="submit">Add review</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Reviews</th>
+                        <th>Average rating</th>
+                        <th>Label</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in review_summary %}
+                    <tr>
+                        <td>{{ r.title }}</td>
+                        <td>{{ r.review_count }}</td>
+                        <td>{{ '%.2f'|format(r.average_rating|float) }}</td>
+                        <td><span class="rating">{{ r.rating_label }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="empty">No books.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="subheading">Books rated above the average of all ratings</h3>
+        <div class="chips">
+            {% for r in above_global_review_average %}
+            <span>{{ r.title }} · {{ '%.2f'|format(r.average_rating|float) }}</span>
+            {% else %}
+            <span>No matching books</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- F2.6 -->
+    <section class="panel" id="f26">
+        <div class="heading">
+            <div>
+                <span class="tag">F2.6 · UNION, INTERSECT, EXCEPT</span>
+                <h2>Countries and people</h2>
+            </div>
+        </div>
+
+        <div class="three-col">
+            <div>
+                <h3>All countries (UNION)</h3>
+                {% for r in all_countries %}
+                <div class="person-row">{{ r.country }}</div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <h3>Both author & publisher (INTERSECT)</h3>
+                {% for r in shared_countries %}
+                <div class="person-row">{{ r.country }}</div>
+                {% else %}
+                <p class="empty">None</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <h3>Author only (EXCEPT)</h3>
+                {% for r in author_only_countries %}
+                <div class="person-row">{{ r.country }}</div>
+                {% else %}
+                <p class="empty">None</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <h3 class="subheading">Authors and members</h3>
+        <div class="chips">
+            {% for r in people_list %}
+            <span><b>{{ r.type }}</b> · {{ r.name }}</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer>Library Management System · Lab 5</footer>
+</div>
+</body>
+</html>

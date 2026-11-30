@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Book</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="todo-container">
+    <h1>Edit Book</h1>
+
+    {% for error in errors %}
+        <p class="error">{{ error }}</p>
+    {% endfor %}
+
+    <form method="POST">
+
+        <label for="title">Book Title</label>
+        <input type="text" id="title" name="title"
+               maxlength="200" value="{{ book[1] }}" required>
+
+        <label for="price">Price</label>
+        <input type="number" id="price" name="price"
+               min="0" step="0.01" value="{{ book[2] }}" required>
+
+        <label for="publish_year">Publish Year</label>
+        <input type="number" id="publish_year" name="publish_year"
+               min="0" max="2100" value="{{ book[3] or '' }}">
+
+        <label for="author_id">Author</label>
+        <select id="author_id" name="author_id" required>
+            {% for author in authors %}
+                <option value="{{ author[0] }}"
+                    {% if author[0] == book[4] %}selected{% endif %}>
+                    {{ author[1] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="publisher_id">Publisher</label>
+        <select id="publisher_id" name="publisher_id" required>
+            {% for publisher in publishers %}
+                <option value="{{ publisher[0] }}"
+                    {% if publisher[0] == book[5] %}selected{% endif %}>
+                    {{ publisher[1] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" required>
+            {% for category in categories %}
+                <option value="{{ category[0] }}"
+                    {% if category[0] == book[6] %}selected{% endif %}>
+                    {{ category[1] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('catalogue') }}">Cancel</a>
+    </form>
+</main>
+</body>
+</html>

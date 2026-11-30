@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Reports</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="todo-container">
+    <h1>Library Reports</h1>
+
+    <h2>Books and Average Price by Category</h2>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Total Books</th>
+                <th>Average Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in category_reports %}
+            <tr>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+                <td>{{ "%.2f"|format(row[3] or 0) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">No data available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Authors Who Wrote At Least 2 Books</h2>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Author</th>
+                <th>Total Books</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in author_reports %}
+            <tr>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2">No authors match this condition.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Book Price Statistics</h2>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Total Price</th>
+                <th>Smallest Price</th>
+                <th>Largest Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ "%.2f"|format(price_report[0] or 0) }}</td>
+                <td>{{ "%.2f"|format(price_report[1] or 0) }}</td>
+                <td>{{ "%.2f"|format(price_report[2] or 0) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p><a href="{{ url_for('catalogue') }}">Back to Library</a></p>
+</main>
+</body>
+</html>

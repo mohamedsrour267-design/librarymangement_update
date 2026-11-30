@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Most Borrowed</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="todo-container">
+    <h1>Most Borrowed Books</h1>
+
+    <h2>Top 3 Books</h2>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Total Loans</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in top_books %}
+            <tr>
+                <td>{{ book[0] }}</td>
+                <td>{{ book[1] }}</td>
+                <td>{{ book[2] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">No borrowing records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Member With the Most Loans</h2>
+
+    {% if top_member %}
+        <p><strong>Member ID:</strong> {{ top_member[0] }}</p>
+        <p><strong>Name:</strong> {{ top_member[1] }}</p>
+        <p><strong>Total Loans:</strong> {{ top_member[2] }}</p>
+    {% else %}
+        <p>No borrowing records found.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('catalogue') }}">Back to Library</a></p>
+</main>
+</body>
+</html>

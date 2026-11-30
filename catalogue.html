@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Catalogue</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="lib-page">
+
+    <div class="lib-wrapper">
+
+        <!-- Header -->
+        <header class="lib-header">
+            <div>
+                <span class="lib-eyebrow">LIBRARY MANAGEMENT SYSTEM</span>
+                <h1>Library Catalogue</h1>
+                <p>Manage your books and explore your collection.</p>
+            </div>
+
+            <div class="lib-header-actions">
+                <div class="lib-user">
+                    <span class="lib-user-icon">👤</span>
+                    <span>Welcome, {{ name }}!</span>
+                </div>
+
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <button type="submit" class="lib-logout">Log out</button>
+                </form>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="lib-nav">
+            <a href="{{ url_for('catalogue') }}" class="active">Catalogue</a>
+            <a href="{{ url_for('search_books') }}">Search Books</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('loans') }}">Loans</a>
+            <a href="{{ url_for('most_borrowed') }}">Most Borrowed</a>
+            <a href="{{ url_for('authors_books') }}">Authors & Books</a>
+        </nav>
+
+        <!-- Error message -->
+        {% if error is defined and error %}
+            <div class="lib-alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- Statistics -->
+        <section class="lib-stats">
+            <div class="lib-stat-card">
+                <div class="lib-stat-icon purple">📚</div>
+                <div>
+                    <span>Total Books</span>
+                    <strong>{{ books|length }}</strong>
+                </div>
+            </div>
+
+            <div class="lib-stat-card">
+                <div class="lib-stat-icon blue">✍️</div>
+                <div>
+                    <span>Total Authors</span>
+                    <strong>
+                        {% if authors is defined %}
+                            {{ authors|length }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="lib-stat-card">
+                <div class="lib-stat-icon green">📖</div>
+                <div>
+                    <span>Collection</span>
+                    <strong>Available</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalogue content -->
+        <main class="lib-content">
+
+            <div class="lib-section-heading">
+                <div>
+                    <span class="lib-eyebrow">YOUR COLLECTION</span>
+                    <h2>Books Catalogue</h2>
+                    <p>View, edit, and manage all books in your library.</p>
+                </div>
+
+                <div class="lib-heading-actions">
+                    <a href="{{ url_for('add_author') }}" class="lib-btn lib-btn-light">
+                        + Add Author
+                    </a>
+
+                    <a href="{{ url_for('add_book') }}" class="lib-btn lib-btn-primary">
+                        + Add New Book
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search shortcut -->
+            <div class="lib-search-shortcut">
+                <div>
+                    <span class="lib-search-icon">⌕</span>
+                    <div>
+                        <strong>Looking for a specific book?</strong>
+                        <p>Search by title, price, or category.</p>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('search_books') }}" class="lib-btn lib-btn-outline">
+                    Search Catalogue →
+                </a>
+            </div>
+
+            <!-- Books table -->
+            <section class="lib-table-card">
+                <div class="lib-table-heading">
+                    <div>
+                        <h3>All Books</h3>
+                        <p>{{ books|length }} book(s) in your catalogue</p>
+                    </div>
+                    <span class="lib-table-label">BOOK RECORDS</span>
+                </div>
+
+                <div class="lib-table-scroll">
+                    <table class="lib-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Book Details</th>
+                                <th>Price</th>
+                                <th>Year</th>
+                                <th>Author</th>
+                                <th>Publisher</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for book in books %}
+                            <tr>
+                                <td>
+                                    <span class="lib-id">#{{ book[0] }}</span>
+                                </td>
+
+                                <td>
+                                    <div class="lib-book-title">
+                                        <span class="lib-book-icon">📘</span>
+                                        <strong>{{ book[1] }}</strong>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="lib-price">
+                                        {{ "%.2f"|format(book[2]) }}
+                                    </span>
+                                </td>
+
+                                <td>{{ book[3] }}</td>
+
+                                <td>{{ book[4] }}</td>
+
+                                <td>{{ book[5] }}</td>
+
+                                <td>
+                                    <span class="lib-category">
+                                        {{ book[6] }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="lib-actions">
+                                        <a href="{{ url_for('edit_book', book_id=book[0]) }}"
+                                           class="lib-edit-btn">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ url_for('delete_book', book_id=book[0]) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Are you sure you want to delete this book?');">
+                                            <button type="submit" class="lib-delete-btn">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="lib-empty">
+                                        <span>📚</span>
+                                        <h3>No books found</h3>
+                                        <p>Your catalogue is empty. Add your first book to get started.</p>
+                                        <a href="{{ url_for('add_book') }}" class="lib-btn lib-btn-primary">
+                                            + Add Your First Book
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="lib-footer">
+                <span>Library Management System</span>
+                <span>Manage your collection with ease.</span>
+            </footer>
+
+        </main>
+    </div>
+
+</body>
+</html>

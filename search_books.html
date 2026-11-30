@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Books</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="todo-container">
+    <h1>Search Books</h1>
+    <p>Find books by title, price and category.</p>
+
+    {% for error in errors %}
+        <p class="error">{{ error }}</p>
+    {% endfor %}
+
+    <form method="GET" action="{{ url_for('search_books') }}">
+
+        <label for="title">Title Keyword</label>
+        <input type="text" id="title" name="title" value="{{ title }}">
+
+        <label for="min_price">Minimum Price</label>
+        <input type="number" id="min_price" name="min_price"
+               min="0" step="0.01" value="{{ min_price }}">
+
+        <label for="max_price">Maximum Price</label>
+        <input type="number" id="max_price" name="max_price"
+               min="0" step="0.01" value="{{ max_price }}">
+
+        <label for="category_id">Categories</label>
+        <select id="category_id" name="category_id" multiple size="5">
+            {% for category in categories %}
+                <option value="{{ category[0] }}"
+                    {% if category[0]|string in selected_categories %}selected{% endif %}>
+                    {{ category[1] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <p><small>Hold Ctrl to select multiple categories.</small></p>
+
+        <button type="submit">Search</button>
+        <a href="{{ url_for('search_books') }}">Clear</a>
+    </form>
+
+    <h2>Search Results</h2>
+
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Price</th>
+                <th>Year</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book[0] }}</td>
+                <td>{{ book[1] }}</td>
+                <td>{{ "%.2f"|format(book[2] or 0) }}</td>
+                <td>{{ book[3] or "N/A" }}</td>
+                <td>{{ book[4] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No matching books found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ url_for('catalogue') }}">Back to Library</a></p>
+</main>
+</body>
+</html>

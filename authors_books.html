@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authors and Books</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="todo-container">
+    <h1>Authors and Books</h1>
+
+    <h2>All Authors and Their Book Counts</h2>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Author ID</th>
+                <th>Author Name</th>
+                <th>Total Books</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for author in authors_with_counts %}
+            <tr>
+                <td>{{ author[0] }}</td>
+                <td>{{ author[1] }}</td>
+                <td>{{ author[2] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">No authors found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Books Where Author and Publisher Have the Same Country</h2>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Author Country</th>
+                <th>Publisher</th>
+                <th>Publisher Country</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in same_country_books %}
+            <tr>
+                <td>{{ book[0] }}</td>
+                <td>{{ book[1] }}</td>
+                <td>{{ book[2] }}</td>
+                <td>{{ book[3] }}</td>
+                <td>{{ book[4] }}</td>
+                <td>{{ book[5] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No matching books found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ url_for('catalogue') }}">Back to Library</a></p>
+</main>
+</body>
+</html>

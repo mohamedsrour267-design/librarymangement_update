@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Author</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="todo-container">
+    <h1>Edit Author</h1>
+
+    {% for error in errors %}
+        <p class="error">{{ error }}</p>
+    {% endfor %}
+
+    <form method="POST">
+        <label for="name">Author Name</label>
+        <input type="text" id="name" name="name"
+               maxlength="100" value="{{ author[1] }}" required>
+
+        <label for="country">Country</label>
+        <input type="text" id="country" name="country"
+               maxlength="100" value="{{ author[2] or '' }}">
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('catalogue') }}">Cancel</a>
+    </form>
+</main>
+</body>
+</html>
